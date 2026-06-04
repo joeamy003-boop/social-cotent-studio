@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #f8f7f3;
+  --surface: #ffffff;
+  --ink: #1a1a18;
+  --ink-soft: #6e6a62;
+  --accent: #0e7c6b;
+  --line: #ebe8e1;
+  --warn: #c0492f;
+
+  --font-display: "Instrument Serif", Georgia, "Noto Serif TC", serif;
+  --font-sans: "Noto Sans TC", system-ui, -apple-system, "PingFang TC",
+    "Microsoft JhengHei", sans-serif;
+}
+
+html,
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  background-image: radial-gradient(
+    110% 70% at 50% -8%,
+    rgba(14, 124, 107, 0.07) 0%,
+    rgba(248, 247, 243, 0) 60%
+  );
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* preserve the intentional line breaks the prompts produce */
+.post-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 3px;
+}
+
+/* loading shimmer */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 0, 0, 0.04),
+    transparent
+  );
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
