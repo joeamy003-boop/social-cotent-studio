@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Platform } from "@/types";
 import { PLATFORM_LIST } from "@/lib/platforms";
+import type { Sample } from "@/lib/samples";
 import { Composer, type Language } from "@/components/Composer";
 import { ResultCard, type CardState } from "@/components/ResultCard";
 
@@ -29,6 +30,13 @@ export default function Home() {
     });
   }
 
+  function loadSample(s: Sample) {
+    setSource(s.source);
+    setBrandVoice(s.brandVoice);
+    setSelected(new Set(s.platforms));
+    setCards({});
+  }
+
   // Fire one request per platform; each card updates the moment its call returns.
   async function runPlatform(platform: Platform) {
     setCards((prev) => ({ ...prev, [platform]: { status: "loading" } }));
@@ -44,18 +52,18 @@ export default function Home() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "生成失敗。");
+      if (!res.ok) {
+        setCards((prev) => ({
+          ...prev,
+          [platform]: { status: "error", error: data.error ?? "生成失敗。", code: data.code },
+        }));
+        return;
+      }
+      setCards((prev) => ({ ...prev, [platform]: { status: "done", post: data } }));
+    } catch {
       setCards((prev) => ({
         ...prev,
-        [platform]: { status: "done", post: data },
-      }));
-    } catch (err) {
-      setCards((prev) => ({
-        ...prev,
-        [platform]: {
-          status: "error",
-          error: err instanceof Error ? err.message : "生成失敗。",
-        },
+        [platform]: { status: "error", error: "連線失敗，請檢查網路後重試。", code: "network" },
       }));
     }
   }
@@ -64,9 +72,7 @@ export default function Home() {
     const targets = ALL.filter((p) => selected.has(p));
     if (!source.trim() || targets.length === 0) return;
     setRunning(true);
-    setCards(
-      Object.fromEntries(targets.map((p) => [p, { status: "loading" }])),
-    );
+    setCards(Object.fromEntries(targets.map((p) => [p, { status: "loading" }])));
     await Promise.allSettled(targets.map(runPlatform));
     setRunning(false);
   }
@@ -99,6 +105,7 @@ export default function Home() {
         language={language}
         setLanguage={setLanguage}
         onGenerate={generate}
+        onLoadSample={loadSample}
         running={running}
       />
 

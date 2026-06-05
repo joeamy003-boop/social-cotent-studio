@@ -1,6 +1,8 @@
 "use client";
 
 import type { Platform } from "@/types";
+import { SOURCE_MAX_CHARS } from "@/lib/platforms";
+import { SAMPLES, type Sample } from "@/lib/samples";
 import { PlatformSelector } from "./PlatformSelector";
 
 export type Language = "zh-TW" | "en";
@@ -15,6 +17,7 @@ export function Composer({
   language,
   setLanguage,
   onGenerate,
+  onLoadSample,
   running,
 }: {
   source: string;
@@ -26,34 +29,59 @@ export function Composer({
   language: Language;
   setLanguage: (l: Language) => void;
   onGenerate: () => void;
+  onLoadSample: (s: Sample) => void;
   running: boolean;
 }) {
-  const canGenerate = source.trim().length > 0 && selected.size > 0 && !running;
+  const len = source.trim().length;
+  const over = len > SOURCE_MAX_CHARS;
+  const canGenerate = len > 0 && !over && selected.size > 0 && !running;
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6">
-      {/* source */}
-      <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-ink-soft">
-        素材
-      </label>
+      {/* source label + try-example */}
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <label className="text-xs font-medium uppercase tracking-wider text-ink-soft">
+          素材
+        </label>
+        <div className="flex items-center gap-1.5 text-xs text-ink-soft">
+          <span>試試範例：</span>
+          {SAMPLES.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              disabled={running}
+              onClick={() => onLoadSample(s)}
+              className="rounded-full border border-line px-2.5 py-0.5 transition-colors hover:border-ink/40 hover:text-ink disabled:opacity-50"
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <textarea
         value={source}
         onChange={(e) => setSource(e.target.value)}
         rows={7}
         placeholder="貼上一篇文章、一段新聞稿，或單純一個主題。例如：「我們推出了 AI 會議助手，會後 30 秒自動產出結構化筆記與待辦……」"
-        className="scroll-thin w-full resize-y rounded-xl border border-line bg-paper px-4 py-3 leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-soft/55 focus:border-accent/50"
+        className={[
+          "scroll-thin w-full resize-y rounded-xl border bg-paper px-4 py-3 leading-relaxed text-ink outline-none transition-colors placeholder:text-ink-soft/55",
+          over ? "border-warn focus:border-warn" : "border-line focus:border-accent/50",
+        ].join(" ")}
       />
+      <div className="mt-1 flex justify-end">
+        <span className={`text-xs tabular-nums ${over ? "text-warn font-medium" : "text-ink-soft/70"}`}>
+          {len.toLocaleString()} / {SOURCE_MAX_CHARS.toLocaleString()}
+          {over && " ・ 太長了"}
+        </span>
+      </div>
 
       {/* platforms */}
-      <div className="mt-5">
+      <div className="mt-4">
         <p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-soft">
           平台（可多選）
         </p>
-        <PlatformSelector
-          selected={selected}
-          onToggle={onTogglePlatform}
-          disabled={running}
-        />
+        <PlatformSelector selected={selected} onToggle={onTogglePlatform} disabled={running} />
       </div>
 
       {/* brand voice + language */}
@@ -82,9 +110,7 @@ export function Composer({
                 onClick={() => setLanguage(l)}
                 className={[
                   "rounded-lg px-3 py-1.5 text-sm transition-colors",
-                  language === l
-                    ? "bg-ink text-paper"
-                    : "text-ink-soft hover:text-ink",
+                  language === l ? "bg-ink text-paper" : "text-ink-soft hover:text-ink",
                 ].join(" ")}
               >
                 {l === "zh-TW" ? "中文" : "EN"}

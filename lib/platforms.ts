@@ -72,3 +72,7 @@ export function countChars(text: string, platform: Platform): number {
   }
   return [...text].length;
 }
+
+// Upper bound on the raw source input — a cost/abuse guard for the public
+// deploy. Long articles fit comfortably; pasting a whole book does not.
+export const SOURCE_MAX_CHARS = 10000;
